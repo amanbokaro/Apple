@@ -1,0 +1,612 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* small stand-ins for the five CSV files the script imports */
+4          data transaction_dat;
+5            length acct_id content_id $16;
+6            input acct_id $ content_id $ create_dt price device_id $;
+7            datalines;
+20         ;
+21         run;
+
+NOTE: The data set WORK.TRANSACTION_DAT has 12 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+22         data account_dat;
+23           length acct_id $16 payment_type $10;
+24           input acct_id $ create_dt payment_type $;
+25           datalines;
+30         ;
+31         run;
+
+NOTE: The data set WORK.ACCOUNT_DAT has 4 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+32         data category_ref;
+33           length category_name $12;
+34           input category_id category_name $;
+35           datalines;
+39         ;
+40         run;
+
+NOTE: The data set WORK.CATEGORY_REF has 3 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+41         data app_dat;
+42           length content_id $16 app_name $20;
+43           input content_id $ category_id app_name $;
+44           datalines;
+48         ;
+49         run;
+
+NOTE: The data set WORK.APP_DAT has 3 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+50         data in_app_dat;
+51           length content_id $16 parent_app_content_id $16 type $14 device_id $4;
+52           input content_id $ parent_app_content_id $ type $ device_id $;
+53           datalines;
+58         ;
+59         run;
+
+NOTE: The data set WORK.IN_APP_DAT has 4 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+60
+61         proc sql outobs=5;
+62         select * from in_app_dat;
+63         run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+64
+65         proc sql outobs=5;
+66         select * from app_dat;
+67         run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+68         proc sql;
+69         select * from app_dat
+70         where content_id in ('d2bde35599e0dae9');
+71         run;
+NOTE: No rows were selected.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+72
+73         proc sql;
+74         select * from in_app_dat
+75         where parent_app_content_id in ('d2bde35599e0dae9');
+76         run;
+NOTE: No rows were selected.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+77         proc sql;
+78         select * from account_dat
+79         where acct_id in ('2269371e31db2263');
+80         run;
+NOTE: No rows were selected.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+81         proc sql;
+82         select * from transaction_dat
+83         where content_id in ('227227a77c59809b');
+84         run;
+NOTE: No rows were selected.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+85         proc sql;
+86         create table acct_view as
+87         select acct_id,count(*) as cnt from transaction_dat
+88         group by 1
+89         order by 2;
+90         run;
+NOTE: Table WORK.ACCT_VIEW created, with 4 rows and 2 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+91         proc sql;
+92         create table acct_fraud as
+93         select acct_id ,cnt from acct_view
+94         where cnt>1000;
+95         run;
+NOTE: Table WORK.ACCT_FRAUD created, with 0 rows and 2 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+96
+97         proc sql;
+98         select month(create_dt),year(create_dt),count(distinct acct_id) from account_dat
+99         group by 1,2
+100        order by 2 ,1;
+101        run;
+NOTE: Invalid argument to function MONTH. Missing values may be generated.
+NOTE: Invalid argument to function YEAR. Missing values may be generated.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+102
+103        proc sql;
+104        select payment_type,count(distinct acct_id) from account_dat
+105        group by 1
+106        order by 1;
+107        run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+108        data transaction_dat2(drop=create_dt);
+109        set transaction_dat;
+110        newdate = input(put(create_dt,10.),yymmdd10.);
+111        format newdate date10.;
+112        run;
+
+NOTE: There were 12 observations read from the data set WORK.TRANSACTION_DAT.
+NOTE: The data set WORK.TRANSACTION_DAT2 has 12 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+113
+114        data transaction_dat3;
+115        set transaction_dat;
+116        newdate = input(put(create_dt,10.),yymmdd10.);
+117        format newdate date10.;
+118        run;
+
+NOTE: There were 12 observations read from the data set WORK.TRANSACTION_DAT.
+NOTE: The data set WORK.TRANSACTION_DAT3 has 12 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+119        proc sql;
+120        select month(newdate),year(newdate),sum(price) from transaction_dat2
+121        group by 1,2
+122        order by 2 ,1;
+123        run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+124        proc sql;
+125        select device_id,sum(price) from transaction_dat2
+126        group by 1
+127        order by 1;
+128        run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.00 seconds
+      
+
+129        proc sql;
+130        select month(newdate),year(newdate),count(distinct acct_id) from transaction_dat2
+131        group by 1,2
+132        order by 2 ,1;
+133        run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+134        proc sql;
+135        select month(newdate),year(newdate),count(distinct content_id)  from transaction_dat2
+136        group by 1,2
+137        order by 2 ,1;
+138        run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+139
+140
+141        proc sql;
+142        create table app_cat as
+143        select a.*,b.category_name from app_dat a
+144        left join category_ref b on a.category_id=b.category_id;
+145        run;
+NOTE: Table WORK.APP_CAT created, with 3 rows and 4 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+146
+147
+148
+149        proc sql;
+150        create table in_app_app_cat as
+151        select a.*,b.* from in_app_dat a
+152        left join app_cat b on a.parent_app_content_id=b.content_id;
+153        run;
+WARNING: Variable content_id already exists on file WORK.IN_APP_APP_CAT.
+NOTE: Table WORK.IN_APP_APP_CAT created, with 4 rows and 7 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+154
+155        proc sql;
+156        create table trns_acct as
+157        select a.*,b.* from transaction_dat2 a
+158        left join account_dat b on a.acct_id=b.acct_id;
+159        run;
+WARNING: Variable acct_id already exists on file WORK.TRNS_ACCT.
+NOTE: Table WORK.TRNS_ACCT created, with 12 rows and 7 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+160
+161        proc sql;
+162        create table tran_acct_app_cat as
+163        select a.*,b.* from trns_acct a
+164        left join in_app_app_cat b on a.content_id=b.content_id;
+165        run;
+WARNING: Variable content_id already exists on file WORK.TRAN_ACCT_APP_CAT.
+WARNING: Variable device_id already exists on file WORK.TRAN_ACCT_APP_CAT.
+NOTE: Table WORK.TRAN_ACCT_APP_CAT created, with 12 rows and 12 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+166        proc sql;
+167        create table subs as
+168        select * from tran_acct_app_cat
+169        where type in ('subscription');
+170        run;
+NOTE: Table WORK.SUBS created, with 8 rows and 12 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+171        proc sql;
+172        create table subs_acct as
+173        select * from subs
+174
+175        where acct_id in ('6862a0c86566fdb5')
+176        order by app_name,newdate;
+177        run;
+NOTE: Table WORK.SUBS_ACCT created, with 0 rows and 12 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+178        proc sql;
+179        create table x as
+180        select * from tran_acct_app_cat
+181        where year(create_dt)=2017;
+182        run;
+NOTE: Table WORK.X created, with 0 rows and 12 columns.
+NOTE: Invalid argument to function YEAR. Missing values may be generated.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+183        proc sql;
+184        create table x as
+185        select * from tran_acct_app_cat
+186        where create_dt>newdate  ;
+187        run;
+NOTE: Table WORK.X created, with 12 rows and 12 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+188        proc sql;
+189        create table x1 as
+190        select * from tran_acct_app_cat
+191        where create_dt<newdate  and app_name is null ;
+192        run;
+NOTE: Table WORK.X1 created, with 0 rows and 12 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+193        proc sql;
+194        create table x2 as
+195        select * from tran_acct_app_cat
+196        where  app_name is null ;
+197        run;
+NOTE: Table WORK.X2 created, with 0 rows and 12 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+198        proc sql;
+199        create table acct_fraud as
+200        select acct_id ,cnt from acct_view
+201        where acct_id in (select acct_id from x);
+202        run;
+NOTE: Table WORK.ACCT_FRAUD created, with 4 rows and 2 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+203        proc sql;
+204        create table acct_fraud as
+205        select acct_id ,cnt from acct_view
+206        where acct_id in (select acct_id from x1);
+207        run;
+NOTE: Table WORK.ACCT_FRAUD created, with 0 rows and 2 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+208        proc sql;
+209        create table tran_acct_fraud as
+210        select * from tran_acct_app_cat a
+211        where acct_id in ( select acct_id from x) ;
+212        run;
+NOTE: Table WORK.TRAN_ACCT_FRAUD created, with 12 rows and 12 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+213        proc sql;
+214        create table fraud_app as
+215        select * from tran_acct_app_cat a
+216        where app_name  is not null
+217        order by create_dt;
+218        run;
+NOTE: Table WORK.FRAUD_APP created, with 12 rows and 12 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+219
+220        proc sql;
+221        create table subscription_days as
+222        select acct_id,app_name, max(newdate) - min(newdate) as days_used from tran_acct_app_cat a
+223        where APP_NAME is not null and APP_NAME not in ('#NAME?') and type in ('subscription')
+224        group by 1,2
+225        order by 3;
+226        run;
+NOTE: Table WORK.SUBSCRIPTION_DAYS created, with 4 rows and 3 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+227
+228        proc sql;
+229        create table avg_subscription_days as
+230        select app_name, avg(days_used) as avg from subscription_days a
+231        group by 1
+232        order by 2
+233        ;
+234        run;
+NOTE: Table WORK.AVG_SUBSCRIPTION_DAYS created, with 2 rows and 2 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+235
+236        proc sql;
+237
+238        select app_name,count(distinct acct_id) as accts from tran_acct_app_cat a
+239        where APP_NAME is not null and APP_NAME not in ('#NAME?') and type in ('subscription')
+240        group by 1
+241        order by 2;
+242        run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+243        proc sql;
+244        create table cons_days as
+245        select acct_id,app_name, max(newdate) - min(newdate) as days_used from tran_acct_app_cat
+246        where APP_NAME is not null and APP_NAME not in ('#NAME?') and type in ('consumable')
+247        group by 1,2
+248        order by 3;
+249        run;
+NOTE: Table WORK.CONS_DAYS created, with 4 rows and 3 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+250
+251        proc sql;
+252
+253        select app_name, avg(days_used) as avg from cons_days
+254        group by 1
+255        order by 2
+256        ;
+257        run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+258        proc sql;
+259
+260        select app_name,count(distinct acct_id) as accts from tran_acct_app_cat a
+261        where APP_NAME is not null and APP_NAME not in ('#NAME?') and type in ('consumable')
+262        group by 1
+263        order by 2;
+264        run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+265
+266        proc sql;
+267
+268        select month(newdate),app_name,count(distinct acct_id) as accts from tran_acct_app_cat a
+269        where APP_NAME is not null and APP_NAME not in ('#NAME?') and type in ('consumable')
+270        group by 1,2
+271        order by 1;
+272        run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+273
+274        proc sql;
+275
+276        select month(newdate),app_name,count(distinct acct_id) as accts from tran_acct_app_cat a
+277        where APP_NAME is not null and APP_NAME not in ('#NAME?') and type in ('subscription')
+278        group by 1,2
+279        order by 1;
+280        run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+281        proc sql;
+282        create table sub as
+283        select * from tran_acct_app_cat
+284        where APP_NAME is not null and APP_NAME not in ('#NAME?') and type in ('subscription');
+285        run;
+NOTE: Table WORK.SUB created, with 8 rows and 12 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+286        proc sql;
+287        create table daysbetweensubs as
+288        select a.*,a.newdate as date1, b.newdate as date2,a.newdate-b.newdate as days from sub a
+289        left join sub b on a.acct_id=b.acct_id and a.content_id=b.content_id  ;
+290        run;
+NOTE: Table WORK.DAYSBETWEENSUBS created, with 18 rows and 15 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+291        proc sql;
+292        create table daysbetweensubs2 as
+293        select * from daysbetweensubs
+294        where days>=0;
+295        run;
+NOTE: Table WORK.DAYSBETWEENSUBS2 created, with 13 rows and 15 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+296
+297        proc sql;
+298        create table z as
+299        select app_name,avg(days),max(days) from daysbetweensubs2
+300        group by 1;
+301        run;
+NOTE: Table WORK.Z created, with 2 rows and 3 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+302        proc sql;
+303        select type,count(distinct parent_app_content_id) ,count(distinct content_id)  from in_app_app_cat
+304        group by 1;
+305        run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+306        proc sql;
+307        select device_id,count(distinct parent_app_content_id) ,count(distinct content_id)  from in_app_app_cat
+308        group by 1;
+309        run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+310
+311        proc sql;
+312        select category_name,count(distinct parent_app_content_id) ,count(distinct content_id)  from in_app_app_cat
+313        group by 1;
+314        run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+315
+316        proc sql;
+317
+318        select app_name,sum(price) as sum_price from tran_acct_app_cat
+319        group by 1;
+320        run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+321        proc sql;
+322
+323        select app_name,count(distinct acct_id)as acct,count(distinct content_id)as cnt_id,sum(price) as sum_price from tran_acct_app_cat
+324        group by 1
+325        order by 1;
+326        run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+327
