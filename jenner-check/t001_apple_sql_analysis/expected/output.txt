@@ -1,0 +1,136 @@
+                                                   The Jenner System             14:52 Saturday, December 12, 2026     1
+
+content_id        parent_app_content_id  type            device_id
+------------------------------------------------------------------
+c1                p1                     subscription    d1
+c2                p1                     consumable      d1
+c3                p2                     subscription    d1
+c4                p3                     consumable      d3
+                                                   The Jenner System             14:52 Saturday, December 12, 2026     2
+
+content_id        app_name              category_id
+---------------------------------------------------
+p1                puzzle_pro                      1
+p2                tune_box                        2
+p3                scan_it                         3
+                                                   The Jenner System             14:52 Saturday, December 12, 2026     3
+
+
+----------------------------
+       .         .         4
+                                                   The Jenner System             14:52 Saturday, December 12, 2026     4
+
+payment_type
+----------------------
+card                 2
+gift                 1
+paypal               1
+                                                   The Jenner System             14:52 Saturday, December 12, 2026     5
+
+
+----------------------------
+       1      2017      5.96
+       2      2017      5.98
+       3      2017      5.98
+       4      2017      0.99
+       5      2017      9.99
+       6      2017      0.99
+       7      2017      1.99
+                                                   The Jenner System             14:52 Saturday, December 12, 2026     6
+
+device_id
+-------------------
+d1            16.93
+d2             3.97
+d3            10.98
+                                                   The Jenner System             14:52 Saturday, December 12, 2026     7
+
+
+----------------------------
+       1      2017         3
+       2      2017         2
+       3      2017         2
+       4      2017         1
+       5      2017         1
+       6      2017         1
+       7      2017         1
+                                                   The Jenner System             14:52 Saturday, December 12, 2026     8
+
+
+----------------------------
+       1      2017         2
+       2      2017         2
+       3      2017         2
+       4      2017         1
+       5      2017         1
+       6      2017         1
+       7      2017         1
+                                                   The Jenner System             14:52 Saturday, December 12, 2026     9
+
+app_name                 accts
+------------------------------
+tune_box                     1
+puzzle_pro                   3
+                                                   The Jenner System             14:52 Saturday, December 12, 2026    10
+
+app_name                   avg
+------------------------------
+puzzle_pro                   0
+scan_it                      0
+                                                   The Jenner System             14:52 Saturday, December 12, 2026    11
+
+app_name                 accts
+------------------------------
+scan_it                      1
+puzzle_pro                   3
+                                                   The Jenner System             14:52 Saturday, December 12, 2026    12
+
+          app_name                 accts
+----------------------------------------
+       1  puzzle_pro                   2
+       5  scan_it                      1
+       7  puzzle_pro                   1
+                                                   The Jenner System             14:52 Saturday, December 12, 2026    13
+
+          app_name                 accts
+----------------------------------------
+       1  puzzle_pro                   2
+       2  puzzle_pro                   1
+       2  tune_box                     1
+       3  puzzle_pro                   1
+       3  tune_box                     1
+       4  puzzle_pro                   1
+       6  puzzle_pro                   1
+                                                   The Jenner System             14:52 Saturday, December 12, 2026    14
+
+type
+----------------------------------
+consumable             2         2
+subscription           2         2
+                                                   The Jenner System             14:52 Saturday, December 12, 2026    15
+
+device_id
+-----------------------------
+d1                2         3
+d3                1         1
+                                                   The Jenner System             14:52 Saturday, December 12, 2026    16
+
+category_name
+---------------------------------
+games                 1         2
+music                 1         1
+utilities             1         1
+                                                   The Jenner System             14:52 Saturday, December 12, 2026    17
+
+app_name              sum_price
+-------------------------------
+puzzle_pro                11.91
+scan_it                    9.99
+tune_box                   9.98
+                                                   The Jenner System             14:52 Saturday, December 12, 2026    18
+
+app_name                  acct    cnt_id  sum_price
+---------------------------------------------------
+puzzle_pro                   4         2      11.91
+scan_it                      1         1       9.99
+tune_box                     1         1       9.98

@@ -1,0 +1,15 @@
+{
+  "_captured_at": "2026-12-12T14:52:40.311161Z",
+  "_captured_run_id": "r_aa7ed67cefc54968911e1622aa2ca244",
+  "status": "ok",
+  "exit_code": 1,
+  "log_contains": [
+    "NOTE: Table WORK.ACCT_VIEW created",
+    "NOTE: Table WORK.TRAN_ACCT_APP_CAT created",
+    "NOTE: Table WORK.DAYSBETWEENSUBS2 created, with 13 rows and 15 columns."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ]
+}

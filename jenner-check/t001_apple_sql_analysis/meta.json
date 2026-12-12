@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_apple_sql_analysis",
+  "source_file": "Apple.sas",
+  "source_blob_sha": "acf9447fdd3a15a7b8e275bdbd46d1768ee7f5f2",
+  "source_commit": "475d9134ae1da32e9de524f672271999db52c688",
+  "notes": "PROC SQL pipeline from Apple.sas; PROC IMPORT of five CSVs replaced by small inline stand-in tables in autoexec; five steps with syntax errors in the original omitted"
+}
